@@ -1,11 +1,11 @@
-# Urdu Emotion Annotation Studio
+# Annotation Studio
 
 A local-first workbench for **human emotion annotation, Urdu transcript correction, and two-annotator reconciliation**. Built to replace a repetitive spreadsheet-and-media-player workflow with a focused browser-based tool.
 
-![No build step](https://img.shields.io/badge/build-none-brightgreen)
-![Vanilla JavaScript](https://img.shields.io/badge/frontend-vanilla%20JavaScript-f7df1e)
-![Python 3](https://img.shields.io/badge/python-3.x-blue)
-![Local first](https://img.shields.io/badge/data-local--first-success)
+![No build step](https://github.com/hamzza07x/annotation-studio/blob/main/SS/Screenshot%202026-11-27%20192446.png)
+![Vanilla JavaScript](https://github.com/hamzza07x/annotation-studio/blob/main/SS/Screenshot%202026-11-27%20192502.png)
+![Python 3](https://github.com/hamzza07x/annotation-studio/blob/main/SS/Screenshot%202026-11-27%20192517.png)
+![Local first](https://github.com/hamzza07x/annotation-studio/blob/main/SS/Screenshot%202026-11-27%20192530.png)
 
 > **Important:** The public demo uses synthetic audio and sample data. It does not include the original podcast recordings, course CSVs, transcripts, or annotator submissions.
 
