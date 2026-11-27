@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 · Annotation Studio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">P1</span>
+      <span>
+        <strong>Annotation Studio</strong>
+        <small>Human labels only · no AI generation</small>
+      </span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <span id="saveIndicator" class="save-indicator">Not started</span>
+    <button id="annotatorBadge" class="badge-btn" type="button" title="Switch annotator">
+      <span class="dot"></span><span id="annotatorBadgeText">Choose annotator</span>
+    </button>
+    <button id="btnRules" class="btn btn-ghost" type="button">Rules</button>
+    <button id="btnImport" class="btn btn-ghost" type="button">Import backup</button>
+    <button id="btnExportJson" class="btn btn-ghost" type="button">Backup JSON</button>
+    <button id="btnExportCsv" class="btn btn-primary" type="button">Export CSV</button>
+    <input id="fileImport" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<nav id="epTabs" class="ep-tabs" aria-label="Episodes"></nav>
+
+<main class="layout">
+  <section class="workspace">
+
+    <div class="clip-head">
+      <div>
+        <div id="clipTitle" class="clip-title">Choose an annotator to begin</div>
+        <div id="clipSub" class="clip-sub">Listen first, then label. Qwen's label stays hidden until you decide.</div>
+        <div id="clipChips" class="chips"></div>
+      </div>
+      <span id="reviewChip" class="chip chip-muted">Not reviewed</span>
+    </div>
+
+    <section class="card player-card">
+      <div class="card-head">
+        <h2>Audio</h2>
+        <span class="hint">Space = play/pause · R = replay 5s</span>
+      </div>
+      <div class="card-body player-body">
+        <audio id="audio" preload="metadata"></audio>
+
+        <div class="player-row">
+          <button id="btnPlay" class="play-btn" type="button" aria-label="Play">▶</button>
+          <div class="seek-wrap">
+            <input id="seek" class="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek">
+            <div class="seek-times">
+              <span id="timeNow">0:00</span>
+              <span id="timeTotal">0:00</span>
+            </div>
+          </div>
+          <button id="btnReplay" class="btn btn-ghost" type="button" title="Replay 5 seconds">↺ 5s</button>
+          <select id="speed" class="select-compact" aria-label="Playback speed">
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+          </select>
+          <input id="volume" class="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        </div>
+
+        <div class="listen-meter">
+          <div class="listen-meter-head">
+            <span>Listening progress</span>
+            <span id="listenText">0:00 / 0:00 · 0%</span>
+          </div>
+          <div class="mini-bar"><span id="listenBar" style="width:0%"></span></div>
+        </div>
+
+        <label class="auto-next" title="Start the next clip automatically when you mark this one reviewed">
+          <input id="autoNext" type="checkbox" checked>
+          <span>Auto-play the next clip after marking reviewed</span>
+        </label>
+
+        <div id="audioError" class="audio-error">
+          <strong>Audio could not be loaded.</strong>
+          <span id="audioErrorText"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Transcript</h2>
+        <div class="head-tools">
+          <span id="diffBadge" class="chip chip-ok">Matches original</span>
+          <button id="btnResetTranscript" class="btn btn-ghost btn-small" type="button">Reset to original</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="transcript-grid">
+          <div>
+            <div class="mini-label">Whisper original <span class="muted">(never edit this column)</span></div>
+            <div id="originalTranscript" class="original-box urdu" dir="rtl"></div>
+          </div>
+          <div>
+            <div class="mini-label">Your corrected transcript <span class="muted">(human_transcript)</span></div>
+            <textarea id="transcriptEditor" class="urdu editor" dir="rtl" spellcheck="false"
+              placeholder="Correct wrong, missing, or repeated Urdu words. If the transcript is correct, leave it identical."></textarea>
+            <div class="editor-foot">
+              <span id="charCount">0 characters</span>
+              <span class="muted">Keep the speaker's own words. Do not rephrase or summarise.</span>
+            </div>
+            <div id="latinWarning" class="latin-warning" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Your emotion label</h2>
+        <div class="head-tools">
+          <span class="hint">Decide before revealing Qwen</span>
+          <button id="btnClearLabel" class="btn btn-ghost btn-small" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="emotionGrid" class="emotion-grid"></div>
+      </div>
+    </section>
+
+    <section id="qwenPanel" class="card qwen-card"></section>
+
+    <section class="card">
+      <div class="card-head"><h2>Notes <span class="muted">(optional)</span></h2></div>
+      <div class="card-body">
+        <textarea id="notesEditor" class="notes-editor" dir="auto" rows="2"
+          placeholder="Mixed speaker, unclear audio, background noise, unusual delivery…"></textarea>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="btnPrev" class="btn btn-ghost" type="button">← Previous</button>
+      <button id="btnReviewedNext" class="btn btn-primary btn-wide" type="button">Mark reviewed &amp; next →</button>
+      <button id="btnNext" class="btn btn-ghost" type="button">Next →</button>
+    </div>
+    <p class="footnote">Autosaved in this browser. Export a JSON backup after every session. Phase 1 is strictly human annotation.</p>
+
+  </section>
+
+  <aside class="sidebar">
+    <section class="card">
+      <div class="card-head"><h2>Progress</h2><span class="hint">this annotator</span></div>
+      <div class="card-body">
+        <div class="progress-big"><span id="progressBig">0</span> <span class="muted">/ <span id="progressTotal">0</span></span></div>
+        <div class="progress-caption">clips labeled</div>
+        <div class="stat-block">
+          <div class="stat-row"><span>Labels</span><span id="progressLabeledText">0%</span></div>
+          <div class="mini-bar"><span id="progressLabeledBar" style="width:0%"></span></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-row"><span>Reviewed</span><span id="progressReviewedText">0%</span></div>
+          <div class="mini-bar"><span id="progressReviewedBar" style="width:0%"></span></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-row"><span>Transcripts edited</span><span id="progressEditedText">0</span></div>
+          <div class="mini-bar"><span id="progressEditedBar" style="width:0%"></span></div>
+        </div>
+        <div id="progressDetail" class="progress-detail">0m listened</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Genre of this file</h2></div>
+      <div class="card-body">
+        <select id="genreSelect" class="genre-select">
+          <option value="">— choose genre —</option>
+        </select>
+        <p id="genreNote" class="hint genre-note">One genre for the whole podcast file. It is copied to every row on export.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Clips</h2>
+        <span class="hint"><span id="filterCount">0</span> shown</span>
+      </div>
+      <div class="card-body clip-panel">
+        <input id="clipSearch" class="clip-search" type="search" placeholder="Search segment # or speaker…">
+        <div id="filterBtns" class="filter-btns">
+          <button class="filter-btn active" data-filter="all" type="button">All</button>
+          <button class="filter-btn" data-filter="todo" type="button">To do</button>
+          <button class="filter-btn" data-filter="done" type="button">Done</button>
+          <button class="filter-btn" data-filter="edited" type="button">Edited</button>
+        </div>
+        <div id="clipList" class="clip-list"></div>
+      </div>
+    </section>
+
+    <section class="card shortcuts-card">
+      <div class="card-head"><h2>Shortcuts</h2></div>
+      <div class="card-body shortcuts">
+        <div><kbd>Space</kbd> play / pause</div>
+        <div><kbd>R</kbd> replay 5s</div>
+        <div><kbd>J</kbd> / <kbd>K</kbd> previous / next</div>
+        <div><kbd>1</kbd>…<kbd>=</kbd> choose emotion</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Enter</kbd> reviewed &amp; next</div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<!-- Start / switch annotator -->
+<div id="startOverlay" class="modal" hidden>
+  <div class="modal-card start-card">
+    <div class="start-head">
+      <div>
+        <div class="eyebrow">Project Phase 1</div>
+        <h1>Annotation Studio</h1>
+        <p class="start-sub">591 clips · 4 podcast files · 3h 43m of audio. Listen, decide, correct, and save — one clip at a time.</p>
+      </div>
+      <div class="start-stat"><strong id="startTotal">591</strong><span>clips</span></div>
+    </div>
+
+    <div class="integrity-note">
+      <strong>Human work only.</strong> This tool plays audio and records what you type. It does not generate labels,
+      transcripts, or genres. Qwen's label is hidden until you choose your own. Each student must label independently.
+    </div>
+
+    <div id="annotatorCards" class="annotator-grid"></div>
+
+    <div class="start-actions">
+      <button id="btnStartRules" class="btn btn-ghost" type="button">Read the rules</button>
+      <button id="btnStartImport" class="btn btn-ghost" type="button">Import a backup</button>
+      <span class="start-foot">Keep this folder next to <code>audio/</code> and <code>csv/</code>.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Rules / help -->
+<div id="helpModal" class="modal" hidden>
+  <div class="modal-card help-card">
+    <div class="help-head">
+      <h1>Phase 1 rules</h1>
+      <button id="btnCloseHelp" class="btn btn-ghost" type="button">Close</button>
+    </div>
+    <div class="help-body">
+      <h2>For every clip</h2>
+      <ol>
+        <li>Listen first. You can replay as many times as you need.</li>
+        <li>Choose exactly one emotion from the 12 human labels. Do this before revealing Qwen's label.</li>
+        <li>Compare the transcript with the audio. Fix wrong, missing, or repeated Urdu words. If it is correct, leave it identical.</li>
+        <li>Set the genre once per podcast file.</li>
+        <li>Mark the clip reviewed, then move to the next one.</li>
+      </ol>
+
+      <h2>Emotion labels</h2>
+      <div class="help-grid">
+        <div><strong>sad</strong> — sorrow, grief</div>
+        <div><strong>happy</strong> — glad, pleased</div>
+        <div><strong>disgust</strong> — revulsion, strong disapproval</div>
+        <div><strong>surprise</strong> — unexpected reaction</div>
+        <div><strong>fear</strong> — worry, threat, anxiety</div>
+        <div><strong>anger</strong> — irritation, outrage</div>
+        <div><strong>contempt</strong> — looking down on someone</div>
+        <div><strong>sarcastic</strong> — words say one thing, tone says the opposite</div>
+        <div><strong>neutral</strong> — no clear emotion; not a safe default</div>
+        <div><strong>excited</strong> — high energy, positive anticipation</div>
+        <div><strong>sympathetic</strong> — caring, softer tone toward suffering</div>
+        <div><strong>hopeful</strong> — optimism about a future outcome</div>
+      </div>
+
+      <h2>Transcript rules</h2>
+      <ul>
+        <li>Keep the Urdu script and the speaker's own words. Do not rephrase, summarise, or improve the language.</li>
+        <li>If a pure English word appears, write it in Urdu script. Example: <em>Choice</em> → <span class="urdu-inline">چوائس</span>.</li>
+        <li>Do not edit the original <code>transcript</code> column. Your correction goes in <code>human_transcript</code>.</li>
+        <li>Names are often misspelled and Whisper sometimes loops. Fix what you hear.</li>
+      </ul>
+
+      <h2>Genre list</h2>
+      <p class="help-genres">Sports · Crime · Politics · Showbiz · Religious · Business · Music · Social Cultural issues · Health · Education · Fitness · Information Technology · Traveling · Food</p>
+      <p class="muted">The brief says “13 genres” but lists 14. The dropdown includes all 14 listed values.</p>
+
+      <h2>Good to know</h2>
+      <ul>
+        <li>Qwen labels about 93% of clips neutral in the sample and is often wrong. Do not copy it.</li>
+        <li>About 24 seconds is long enough for two emotions. Label the dominant one and note the mix.</li>
+        <li>A clip can contain both speakers under one diarization label. Note it.</li>
+        <li>Label how the speaker sounds, not whether you agree with the views.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

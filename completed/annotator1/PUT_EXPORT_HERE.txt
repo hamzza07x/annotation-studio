@@ -1,0 +1,9 @@
+Put Muhammad Hamza's exports in this folder:
+
+  phase1_annotator1.csv
+  phase1_annotator1_backup.json
+
+The studio's "Export CSV" button downloads the CSV; move it here and keep the
+name unchanged. The JSON backup is for restoring progress, not for submission.
+
+Do not put Talha's labels in this folder. Each student exports independently.

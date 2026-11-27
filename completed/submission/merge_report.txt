@@ -1,0 +1,33 @@
+Phase 1 merge report
+====================
+Annotator 1: D:\p230577\DLP project\completed\annotator1\phase1_annotator1.csv
+Annotator 2: D:\p230577\DLP project\completed\annotator2\phase1_annotator2.csv
+Primary for transcripts/genre: annotator 1
+
+Per episode:
+  0205_140_-_Altaf_Hussain_s_RAW_Confession_MQM_s_Secrets_Mustafa_Kamal_Tells_All_Kamran_Khan_On_My_Radar
+    clips 240 | A1 labels 240 | A2 labels 240 | both 240 | reviewed by both 240 | genre set 240
+  0206_142_-_Inside_Pakistan_s_Brain_Drain_Crisis_Kamran_Khan_On_My_Radar
+    clips 152 | A1 labels 152 | A2 labels 152 | both 152 | reviewed by both 152 | genre set 152
+  0207_144_-_What_Big_Business_Wants_from_Budget_2025_Unilever_CEO_Amir_Paracha_Weighs_In_Kamran_Khan_OMR
+    clips 112 | A1 labels 112 | A2 labels 112 | both 112 | reviewed by both 112 | genre set 112
+  0208_145_-_Ceasefire_Credit_Kashmir_Why_Trump_s_Pakistan_Praise_Has_India_on_Edge_Kamran_Khan_OMR
+    clips 87 | A1 labels 87 | A2 labels 87 | both 87 | reviewed by both 87 | genre set 87
+
+Overall:
+  clips: 591
+  A1 labels: 591 (100.0%)
+  A2 labels: 591 (100.0%)
+  both labels: 591 (100.0%)
+  reviewed by both: 591 (100.0%)
+  label disagreements: 506
+  transcript differences: 80
+  genre conflicts: 0
+  incomplete rows: 0
+  validation issues: 0
+
+Files written:
+  0205_140_-_Altaf_Hussain_s_RAW_Confession_MQM_s_Secrets_Mustafa_Kamal_Tells_All_Kamran_Khan_On_My_Radar.csv
+  0206_142_-_Inside_Pakistan_s_Brain_Drain_Crisis_Kamran_Khan_On_My_Radar.csv
+  0207_144_-_What_Big_Business_Wants_from_Budget_2025_Unilever_CEO_Amir_Paracha_Weighs_In_Kamran_Khan_OMR.csv
+  0208_145_-_Ceasefire_Credit_Kashmir_Why_Trump_s_Pakistan_Praise_Has_India_on_Edge_Kamran_Khan_OMR.csv
